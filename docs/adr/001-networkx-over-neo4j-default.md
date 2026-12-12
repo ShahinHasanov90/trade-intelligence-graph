@@ -28,7 +28,7 @@ The system implements a `GraphStore` abstraction that allows switching between b
 ### Why NetworkX as default:
 
 - **Zero infrastructure:** No database server required; reduces deployment complexity for small/medium installations
-- **Fast iteration:** In-memory operations are significantly faster for graphs under 1M nodes
+- **Fast iteration:** In-memory operations avoid database round-trips for graphs that fit in memory
 - **Python-native:** Full compatibility with NumPy/SciPy ecosystem; no serialization overhead
 - **Algorithm availability:** NetworkX implements all required algorithms (community detection, centrality, shortest paths) natively
 - **Testing simplicity:** Unit tests run without external dependencies
@@ -36,7 +36,7 @@ The system implements a `GraphStore` abstraction that allows switching between b
 ### Why Neo4j as optional:
 
 - **Persistence:** Graph state survives process restarts
-- **Scale:** Handles 10M+ nodes with disk-backed storage
+- **Scale:** Disk-backed storage for graphs that do not fit in memory
 - **Concurrent access:** Multiple API instances can query the same graph
 - **Cypher:** Declarative query language for complex traversals
 - **Visualization:** Built-in browser for graph exploration

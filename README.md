@@ -68,7 +68,7 @@ When one node is flagged as high-risk, propagate attenuated risk scores through 
 Flexible querying for complex relationship traversals. Query node details, neighbors at arbitrary depth, shortest paths between entities, community memberships, and high-risk subgraphs — all through a single endpoint.
 
 ### 8. Neo4j Integration
-Optional persistent graph database backend for large-scale deployments (10M+ nodes). The system defaults to NetworkX for simplicity and switches to Neo4j when horizontal scaling is required.
+Optional persistent graph database backend for large-scale deployments. The system defaults to NetworkX for simplicity and switches to Neo4j when horizontal scaling is required.
 
 ---
 
@@ -134,16 +134,51 @@ Goods manufactured in Country Z (subject to anti-dumping duties) are shipped to 
 
 ## Performance
 
-| Metric                     | Value                        | Configuration                   |
-|----------------------------|------------------------------|---------------------------------|
-| Graph construction         | ~50,000 declarations/sec     | NetworkX, single thread         |
-| Community detection        | <2s for 100K nodes           | Louvain, resolution=1.0        |
-| PageRank computation       | <1s for 100K nodes           | NetworkX, 100 iterations        |
-| Cycle detection (depth=5)  | <5s for 100K nodes           | DFS-based, bounded depth        |
-| Risk propagation           | <3s for 100K nodes           | BFS, max_depth=4                |
-| GraphQL query (neighbors)  | <50ms p95                    | In-memory graph                 |
-| GraphQL query (shortest)   | <200ms p95                   | Dijkstra, weighted              |
-| Neo4j (large-scale)        | 10M+ nodes sustained         | Neo4j 5.x, 32GB heap           |
+Measured with `benchmarks/bench_graph.py` on deterministic synthetic
+declarations (fixed seed). Intel Xeon @ 2.30GHz, 4 vCPU cloud VM,
+Python 3.13.18, NetworkX 3.7, python-louvain 0.16, single process.
+Times are the median of 5 runs.
+
+Graph construction (`TradeGraphBuilder.add_declarations` + `build`):
+
+| Declarations | Nodes / edges | Median time | Declarations/s |
+|---|---|---|---|
+| 1,000 | 2,845 / 5,080 | 1.14 s | ~880 |
+| 2,000 | 5,161 / 10,232 | 5.39 s | ~370 |
+| 5,000 | 11,967 / 25,797 | 28.6 s | ~175 |
+
+Construction time grows roughly quadratically: `add_declaration` passes
+`self.graph.number_of_edges()` to a `logger.debug` call for every
+declaration, and on a `MultiDiGraph` that call walks all edges.
+
+Analysis and API, on one graph built from 10,000 declarations
+(23,107 nodes, 51,679 edges):
+
+| Operation | Result | Configuration |
+|---|---|---|
+| Community detection | 4.89 s | Louvain, resolution=1.0 (116 communities) |
+| PageRank | 0.48 s | `compute_pagerank(max_iter=100)` |
+| Cycle detection | 0.14 s | `find_circular_trade(max_depth=5)`; found 0 cycles (see note) |
+| Risk propagation, default threshold | < 1 ms | BFS, max_depth=4, from the highest-degree agent; stops at depth 1 (4 nodes) |
+| Risk propagation, `min_threshold=0` | 0.15 s | same source; reaches depth 4 (14,302 nodes) |
+| GraphQL `neighbors` | p50 6.5 ms, p95 9.7 ms | 500 requests, random importer |
+| GraphQL `shortestPath` (weighted) | p50 6.3 ms, p95 12.1 ms | 500 requests, importer -> reachable commodity |
+
+GraphQL latencies are measured in-process with FastAPI's `TestClient`
+(request parsing, resolver and serialization, no network hop), so they are a
+lower bound for latency over a real connection. Note on cycles: the builder
+only creates `IMPORTS_FROM` edges from `IMP:*` to `EXP:*` nodes, so the
+importer/exporter subgraph that `find_circular_trade` searches cannot contain
+a directed cycle when the graph comes from `TradeGraphBuilder`.
+
+No figures are published for 100K-node graphs or for the Neo4j backend: they
+have not been measured. Earlier figures in this section had no reproducible
+script and were removed.
+
+```bash
+PYTHONPATH=src python benchmarks/bench_graph.py \
+    --construction-sizes 1000 2000 5000 --declarations 10000 --runs 5
+```
 
 ---
 
