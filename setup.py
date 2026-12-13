@@ -17,7 +17,7 @@ setup(
     version="1.0.0",
     author="Shahin Hasanov",
     author_email="shahin.hasanov@example.com",
-    description="Graph-based network analysis for trade fraud ring detection and customs intelligence",
+    description="Graph-based network analysis for trade fraud ring detection and trade intelligence",
     long_description=long_description,
     long_description_content_type="text/markdown",
     url="https://github.com/ShahinHasanov90/trade-intelligence-graph",

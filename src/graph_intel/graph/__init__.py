@@ -1,7 +1,7 @@
 """Graph construction and persistence for trade entity networks.
 
 This subpackage handles the construction of trade entity graphs from
-customs declaration data, defines the graph schema (node and edge types),
+import declaration data, defines the graph schema (node and edge types),
 and provides persistence through NetworkX (in-memory) and Neo4j (database).
 """
 

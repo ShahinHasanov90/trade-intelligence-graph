@@ -1,4 +1,4 @@
-"""Trade graph construction from customs declaration data.
+"""Trade graph construction from import declaration data.
 
 The TradeGraphBuilder is the primary entry point for converting raw declaration
 records into a richly typed, weighted NetworkX MultiDiGraph. Each declaration
@@ -35,7 +35,7 @@ logger = structlog.get_logger(__name__)
 
 
 class TradeGraphBuilder:
-    """Constructs a trade entity graph from customs declaration records.
+    """Constructs a trade entity graph from import declaration records.
 
     The builder accumulates declarations and produces a NetworkX MultiDiGraph
     where nodes represent trade entities and edges represent their relationships.
@@ -62,7 +62,7 @@ class TradeGraphBuilder:
         self._node_cache: dict[str, NodeData] = {}
 
     def add_declaration(self, declaration: dict[str, Any]) -> None:
-        """Process a single customs declaration and add its entities to the graph.
+        """Process a single import declaration and add its entities to the graph.
 
         Extracts entities (importer, exporter, commodity, route, agent) from
         the declaration record and creates nodes and edges accordingly. If
@@ -70,14 +70,14 @@ class TradeGraphBuilder:
         are incremented.
 
         Args:
-            declaration: A dictionary representing a customs declaration with
+            declaration: A dictionary representing an import declaration with
                 the following expected keys:
                 - declaration_id (str): Unique declaration identifier
                 - importer (dict): Importer entity with tax_id, name, country
                 - exporter (dict): Exporter entity with tax_id, name, country
                 - commodity (dict): Commodity with hs_code, description
                 - route (dict): Route with origin, destination, transit
-                - agent (dict, optional): Customs agent with license_id, name
+                - agent (dict, optional): Trade broker or forwarder with license_id, name
                 - value (float): Declared monetary value
                 - weight (float): Declared weight in kg
                 - date (str): Declaration date (ISO format)

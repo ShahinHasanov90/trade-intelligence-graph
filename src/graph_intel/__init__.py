@@ -1,6 +1,6 @@
 """Trade Intelligence Graph - Graph-based network analysis for trade fraud detection.
 
-This package provides tools for constructing trade entity graphs from customs
+This package provides tools for constructing trade entity graphs from import
 declaration data and applying graph analytics to detect fraud rings, shell
 companies, carousel fraud, and other coordinated trade fraud patterns.
 

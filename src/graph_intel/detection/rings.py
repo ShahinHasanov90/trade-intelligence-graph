@@ -6,7 +6,7 @@ Identifies coordinated fraud patterns by detecting:
 - Synchronized behavioral patterns (simultaneous filings, uniform values)
 
 Fraud rings typically manifest as tightly connected subgraphs where
-multiple entities collude to exploit customs processes.
+multiple entities collude to exploit import clearance processes.
 """
 
 from __future__ import annotations

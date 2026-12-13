@@ -15,7 +15,7 @@ Trade Intelligence Graph requires a graph processing engine to construct, analyz
 1. **NetworkX** — Python-native in-memory graph library
 2. **Neo4j** — Persistent graph database with Cypher query language
 
-The system needs to support deployments ranging from small customs offices processing thousands of declarations per month to national-level agencies processing millions.
+The system needs to support deployments ranging from small teams processing thousands of declarations per month to large regulators processing millions.
 
 ## Decision
 

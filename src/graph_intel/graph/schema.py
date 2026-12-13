@@ -16,7 +16,7 @@ class NodeType(str, Enum):
     """Types of entities (nodes) in the trade graph.
 
     Each node type represents a distinct class of entity extracted
-    from customs declaration data.
+    from import declaration data.
     """
 
     IMPORTER = "IMPORTER"

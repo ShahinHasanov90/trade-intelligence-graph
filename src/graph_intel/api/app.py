@@ -76,7 +76,7 @@ def _build_sample_graph() -> NetworkXStore:
             },
             "agent": {
                 "license_id": f"BRK-{i % 3:03d}",
-                "name": f"Customs Broker {i % 3}",
+                "name": f"Trade Broker {i % 3}",
             },
             "value": 50000 + (i * 2500),
             "weight": 200 + (i * 15),
@@ -224,7 +224,7 @@ schema = strawberry.Schema(query=Query)
 # Create the FastAPI application
 app = FastAPI(
     title="Trade Intelligence Graph API",
-    description="GraphQL API for trade fraud ring detection and customs intelligence",
+    description="GraphQL API for trade fraud ring detection and trade intelligence",
     version="1.0.0",
     lifespan=lifespan,
 )

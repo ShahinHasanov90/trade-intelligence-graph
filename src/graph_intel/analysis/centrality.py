@@ -51,7 +51,7 @@ class FacilitatorProfile:
 
     A facilitator is an entity with high betweenness centrality that
     bridges otherwise disconnected communities. In trade fraud networks,
-    facilitators are often customs brokers, freight forwarders, or shell
+    facilitators are often trade brokers, freight forwarders, or shell
     companies that connect multiple fraud rings.
 
     Attributes:

@@ -1,6 +1,6 @@
 # Trade Intelligence Graph
 
-**Graph-based network analysis for trade fraud ring detection and customs intelligence**
+**Graph-based network analysis for trade fraud ring detection and trade intelligence**
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
@@ -12,7 +12,7 @@
 
 International trade fraud rarely involves isolated actors. Undervaluation rings, carousel fraud, and origin-laundering schemes operate as **coordinated networks** spanning multiple importers, exporters, freight forwarders, and intermediaries. Traditional transaction-level scoring misses these network patterns because it evaluates declarations independently.
 
-Consider a real scenario: a group of 12 importers, all registered at different addresses, all filing separate declarations for the same commodity from different declared origins. Transaction-level systems see 12 independent low-risk shipments. Network analysis reveals they share the same freight forwarder, the same customs broker, overlapping phone numbers, and a single beneficial owner registered in a free-trade zone — a textbook undervaluation ring.
+Consider a scenario: a group of 12 importers, all registered at different addresses, all filing separate declarations for the same commodity from different declared origins. Transaction-level systems see 12 independent low-risk shipments. Network analysis reveals they share the same freight forwarder, the same trade broker, overlapping phone numbers, and a single beneficial owner registered in a free-trade zone — a textbook undervaluation ring.
 
 **Trade Intelligence Graph** applies graph theory, community detection, and anomaly propagation to expose these hidden relationships. It transforms flat declaration data into a rich, queryable network where fraud patterns become structurally visible.
 
@@ -47,7 +47,7 @@ The pipeline operates in four stages:
 ## Key Capabilities
 
 ### 1. Entity Graph Construction
-Build trade entity graphs from customs declaration data. Each declaration generates multiple nodes (importer, exporter, commodity, route, agent) and edges representing their relationships. Edge weights encode trade volume, frequency, and declared value.
+Build trade entity graphs from import declaration data. Each declaration generates multiple nodes (importer, exporter, commodity, route, agent) and edges representing their relationships. Edge weights encode trade volume, frequency, and declared value.
 
 ### 2. Community Detection
 Apply **Louvain** and **Leiden** algorithms to identify tightly connected trading clusters. Communities that exhibit anomalous internal patterns (uniform declared values, synchronized filing dates, shared attributes) are flagged for review.
@@ -68,7 +68,7 @@ When one node is flagged as high-risk, propagate attenuated risk scores through 
 Flexible querying for complex relationship traversals. Query node details, neighbors at arbitrary depth, shortest paths between entities, community memberships, and high-risk subgraphs — all through a single endpoint.
 
 ### 8. Neo4j Integration
-Optional persistent graph database backend for large-scale deployments (10M+ nodes). The system defaults to NetworkX for simplicity and switches to Neo4j when horizontal scaling is required.
+Optional persistent graph database backend for large-scale deployments. The system defaults to NetworkX for simplicity and switches to Neo4j when horizontal scaling is required.
 
 ---
 
@@ -82,11 +82,11 @@ Optional persistent graph database backend for large-scale deployments (10M+ nod
 | `EXPORTER`       | tax_id, name, address, country                    | Exporting entity                     |
 | `COMMODITY`      | hs_code, description, unit_price_range            | Traded commodity (HS code level)     |
 | `ROUTE`          | origin, destination, transit_points               | Trade route                          |
-| `AGENT`          | license_id, name, type (broker/forwarder)         | Customs broker or freight forwarder  |
+| `AGENT`          | license_id, name, type (broker/forwarder)         | Trade broker or freight forwarder    |
 | `ADDRESS`        | normalized_address, country, postal_code          | Physical address (for co-location)   |
 | `PHONE`          | normalized_number                                 | Phone number (for shared-contact)    |
 | `BANK_ACCOUNT`   | bank_name, account_hash                           | Financial account (for payment links)|
-| `DECLARATION`    | declaration_id, date, value, weight               | Individual customs declaration       |
+| `DECLARATION`    | declaration_id, date, value, weight               | Individual import declaration        |
 
 ### Relationship Types (Edges)
 
@@ -108,7 +108,7 @@ Optional persistent graph database backend for large-scale deployments (10M+ nod
 
 ### Scenario 1: Undervaluation Ring via Shared Agent
 
-A customs broker files declarations for 8 different importers, all declaring the same HS code (8471.30 — portable computers) from 3 different exporters. Each declaration values the goods at $120/unit — 60% below the statistical average of $300/unit.
+A trade broker files declarations for 8 different importers, all declaring the same HS code (8471.30 — portable computers) from 3 different exporters. Each declaration values the goods at $120/unit — 60% below the statistical average of $300/unit.
 
 **Graph signal:** A single `AGENT` node with high betweenness centrality connects a tight community of `IMPORTER` nodes. All `DECLARATION` nodes within this community share anomalously low `unit_value` attributes. The community's internal value distribution has near-zero variance — a strong indicator of coordinated undervaluation.
 
@@ -134,16 +134,7 @@ Goods manufactured in Country Z (subject to anti-dumping duties) are shipped to 
 
 ## Performance
 
-| Metric                     | Value                        | Configuration                   |
-|----------------------------|------------------------------|---------------------------------|
-| Graph construction         | ~50,000 declarations/sec     | NetworkX, single thread         |
-| Community detection        | <2s for 100K nodes           | Louvain, resolution=1.0        |
-| PageRank computation       | <1s for 100K nodes           | NetworkX, 100 iterations        |
-| Cycle detection (depth=5)  | <5s for 100K nodes           | DFS-based, bounded depth        |
-| Risk propagation           | <3s for 100K nodes           | BFS, max_depth=4                |
-| GraphQL query (neighbors)  | <50ms p95                    | In-memory graph                 |
-| GraphQL query (shortest)   | <200ms p95                   | Dijkstra, weighted              |
-| Neo4j (large-scale)        | 10M+ nodes sustained         | Neo4j 5.x, 32GB heap           |
+No published benchmark yet.
 
 ---
 
@@ -215,7 +206,7 @@ builder.add_declaration({
     "exporter": {"tax_id": "EXP001", "name": "Global Exports Co"},
     "commodity": {"hs_code": "8471.30", "description": "Portable computers"},
     "route": {"origin": "CN", "destination": "US", "transit": ["HK"]},
-    "agent": {"license_id": "BRK-100", "name": "FastClear Customs"},
+    "agent": {"license_id": "BRK-100", "name": "FastClear Brokerage"},
     "value": 120000.00,
     "weight": 1000.0,
     "date": "2025-01-15"
@@ -247,7 +238,7 @@ shared_attr = ring_detector.find_shared_attribute_clusters()
 | **v1.0** | Core Graph Analytics | NetworkX-based graph construction, community detection, centrality analysis, fraud ring detection |
 | **v1.5** | Temporal Analysis | Time-windowed snapshots, structural change detection, network evolution tracking |
 | **v2.0** | Graph Neural Networks | GNN-based link prediction for anticipating new fraud connections; node classification for entity risk scoring using GraphSAGE/GAT architectures |
-| **v2.5** | Federated Graph Sharing | Privacy-preserving graph analytics across customs authorities using federated learning; share structural patterns without exposing entity-level data |
+| **v2.5** | Federated Graph Sharing | Privacy-preserving graph analytics across trade regulators using federated learning; share structural patterns without exposing entity-level data |
 | **v3.0** | Real-time Streaming | Apache Kafka/Flink integration for real-time graph updates; streaming community detection; live anomaly propagation as declarations arrive |
 | **v3.5** | Explainable AI | Graph attention visualization; natural language explanations of why a community was flagged; evidence chains for audit trails |
 

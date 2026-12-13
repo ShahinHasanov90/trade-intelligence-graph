@@ -1,6 +1,6 @@
 """Risk score propagation through the trade entity graph.
 
-When an entity is flagged as high-risk (e.g., by customs inspection,
+When an entity is flagged as high-risk (e.g., by a compliance inspection,
 intelligence tip, or anomaly detection), the risk signal should propagate
 to connected entities. A flagged exporter raises the risk of all importers
 that trade with it, weighted by trade volume and attenuated by graph distance.
